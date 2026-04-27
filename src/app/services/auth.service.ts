@@ -1,0 +1,33 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private apiUrl = 'http://localhost:3000/login'; // 🔗 Endereço da sua API Node
+
+  constructor(private http: HttpClient) { }
+
+  login(nome: string, senha: string): Observable<any> {
+    return this.http.post<any>(this.apiUrl, { nome, senha }).pipe(
+      tap(res => {
+        // Se o login der certo, salvamos o nome na sessão do navegador 💾
+        if (res && res.usuario) {
+          sessionStorage.setItem('usuario_logado', res.usuario);
+        }
+      })
+    );
+  }
+
+  // Método para limpar a sessão ao sair
+  logout() {
+    sessionStorage.removeItem('usuario_logado');
+  }
+
+  // Verifica se existe alguém logado
+  isLoggedIn(): boolean {
+    return !!sessionStorage.getItem('usuario_logado');
+  }
+}

@@ -1,0 +1,253 @@
+<div class="detalhe-container">
+
+  <!-- Cabeçalho -->
+  <div class="detalhe-header">
+    <button mat-icon-button (click)="voltar()" matTooltip="Voltar para a lista">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="header-info">
+      <h2 class="titulo">{{ titulo }}</h2>
+      <!-- <p *ngIf="isNovo" class="subtitulo-codigo">A tabela <strong>não</strong> usa auto-incremento. O sistema sugere <strong>MAX+1</strong> no campo Código; você pode informar <strong>qualquer</strong> número que ainda não exista (incluindo lacunas e valores maiores que a sugestão).</p> -->
+      <p *ngIf="!isNovo" class="subtitulo-codigo">Código (chave primária, somente leitura): <strong>{{ id }}</strong></p>
+      <span *ngIf="!isNovo" class="status-badge" [class.ativo]="form.get('FLG_ATIVO')?.value">
+        {{ form.get('FLG_ATIVO')?.value ? 'Ativa' : 'Inativa' }}
+      </span>
+    </div>
+    <span class="spacer"></span>
+    <div class="header-actions">
+      <button *ngIf="!isNovo" mat-stroked-button color="warn" [disabled]="excluindo" (click)="confirmarExclusao()">
+        <mat-icon>delete</mat-icon> {{ excluindo ? 'Excluindo...' : 'Excluir' }}
+      </button>
+      <button mat-raised-button color="primary" [disabled]="salvando" (click)="salvar()">
+        <mat-icon>save</mat-icon> {{ salvando ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div *ngIf="carregando" class="spinner-wrapper">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Carregando dados...</p>
+  </div>
+
+  <mat-progress-bar *ngIf="sincronizando" mode="indeterminate" class="bar-sync" />
+
+  <form *ngIf="!carregando" [formGroup]="form" class="form-tabs">
+    <mat-tab-group animationDuration="150ms">
+
+      <!-- ═══════════ ABA 1: IDENTIFICAÇÃO ═══════════ -->
+      <mat-tab label="Identificação">
+        <div class="tab-content">
+
+          <div class="section-title">Dados Cadastrais</div>
+          <div class="form-row form-row-codigo">
+            <div class="bloco-codigo">
+              <mat-form-field appearance="outline" class="campo-cod-emp">
+                <mat-label>Código *</mat-label>
+                <input matInput type="number" formControlName="COD_EMPRESA" [readonly]="!isNovo" min="1" step="1" />
+                <mat-hint *ngIf="isNovo && carregandoSugestaoCodigo">Sugerindo próximo…</mat-hint>
+                <mat-hint *ngIf="!isNovo">A chave não é alterada por esta tela.</mat-hint>
+                <mat-error *ngIf="form.get('COD_EMPRESA')?.hasError('required')">Obrigatório</mat-error>
+                <mat-error *ngIf="form.get('COD_EMPRESA')?.hasError('min')">Mínimo 1</mat-error>
+              </mat-form-field>
+              <p *ngIf="isNovo && !carregandoSugestaoCodigo" class="codigo-hint-fora">
+                Não precisa ser o sugerido; basta ser único na tabela.
+              </p>
+            </div>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-razao">
+              <mat-label>Razão Social *</mat-label>
+              <input matInput formControlName="RAZAO" maxlength="100" />
+              <mat-error *ngIf="form.get('RAZAO')?.hasError('required')">Campo obrigatório</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-fantasia">
+              <mat-label>Nome Fantasia</mat-label>
+              <input matInput formControlName="FANTASIA" maxlength="60" />
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-cnpj">
+              <mat-label>CNPJ</mat-label>
+              <input matInput formControlName="CNPJ" maxlength="18" placeholder="00.000.000/0000-00" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-ie">
+              <mat-label>Inscrição Estadual</mat-label>
+              <input matInput formControlName="IE" maxlength="20" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-im">
+              <mat-label>Inscrição Municipal</mat-label>
+              <input matInput formControlName="INSC_MUNICIPAL" maxlength="20" />
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-email">
+              <mat-label>E-mail</mat-label>
+              <input matInput formControlName="EMAIL" type="email" maxlength="100" />
+              <mat-icon matSuffix>email</mat-icon>
+              <mat-error *ngIf="form.get('EMAIL')?.hasError('email')">E-mail inválido</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-num-contrato">
+              <mat-label>Nº Contrato</mat-label>
+              <input matInput formControlName="NUM_CONTRATO" maxlength="30" />
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Cadastrada em</mat-label>
+              <input matInput [matDatepicker]="pickerCad" formControlName="DT_EMPRESA" />
+              <mat-datepicker-toggle matIconSuffix [for]="pickerCad"></mat-datepicker-toggle>
+              <mat-datepicker #pickerCad></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Vencimento Contrato</mat-label>
+              <input matInput [matDatepicker]="pickerVcto" formControlName="DT_VCTO_CONTRATO" />
+              <mat-datepicker-toggle matIconSuffix [for]="pickerVcto"></mat-datepicker-toggle>
+              <mat-datepicker #pickerVcto></mat-datepicker>
+            </mat-form-field>
+            <div class="checkboxes-col">
+              <mat-checkbox formControlName="FLG_ATIVO" color="primary">Empresa Ativa</mat-checkbox>
+              <mat-checkbox formControlName="FLG_ESPECIAL">Regra Especial de Despacho</mat-checkbox>
+            </div>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+          <div class="section-title">Telefones</div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Fone 1</mat-label>
+              <input matInput formControlName="FONE1" maxlength="20" />
+              <mat-icon matSuffix>phone</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Fax</mat-label>
+              <input matInput formControlName="FAX" maxlength="20" />
+              <mat-icon matSuffix>print</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Fone 2 / Celular</mat-label>
+              <input matInput formControlName="FONE2" maxlength="20" />
+              <mat-icon matSuffix>smartphone</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+          <div class="section-title">Contato</div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-half">
+              <mat-label>Contato</mat-label>
+              <input matInput formControlName="CONTATO" maxlength="60" />
+            </mat-form-field>
+          </div>
+
+        </div>
+      </mat-tab>
+
+      <!-- ═══════════ ABA 2: ENDEREÇOS ═══════════ -->
+      <mat-tab label="Endereços">
+        <div class="tab-content">
+
+          <div class="section-title">Endereço Principal</div>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-cep">
+              <mat-label>CEP</mat-label>
+              <input matInput formControlName="CEP" maxlength="9" placeholder="00000-000" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-uf">
+              <mat-label>UF</mat-label>
+              <input matInput formControlName="ESTADO" maxlength="2" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-cidade">
+              <mat-label>Cidade</mat-label>
+              <input matInput formControlName="CIDADE" maxlength="60" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-bairro">
+              <mat-label>Bairro</mat-label>
+              <input matInput formControlName="BAIRRO" maxlength="60" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-full">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="ENDERECO" maxlength="100" />
+              <mat-icon matSuffix>place</mat-icon>
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Latitude</mat-label>
+              <input matInput formControlName="LATITUDE" maxlength="20" placeholder="-23.0000000" />
+              <mat-icon matSuffix>my_location</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Longitude</mat-label>
+              <input matInput formControlName="LONGITUDE" maxlength="20" placeholder="-47.0000000" />
+              <mat-icon matSuffix>my_location</mat-icon>
+            </mat-form-field>
+          </div>
+
+        </div>
+      </mat-tab>
+
+      <!-- ═══════════ ABA 3: OBSERVAÇÕES ═══════════ -->
+      <mat-tab label="Observações">
+        <div class="tab-content">
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-full">
+              <mat-label>Lembrete para as Atendentes</mat-label>
+              <textarea matInput formControlName="LEMBRETE" rows="3"
+                placeholder="Texto exibido às atendentes ao abrir um pedido desta empresa"></textarea>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-half">
+              <mat-label>Observações ADM</mat-label>
+              <textarea matInput formControlName="OBS" rows="4"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-half">
+              <mat-label>Observações Gerais</mat-label>
+              <textarea matInput formControlName="OBS_GERAL" rows="4"></textarea>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-full">
+              <mat-label>Observações para o Motorista</mat-label>
+              <textarea matInput formControlName="OBS_MOTORISTA" rows="3"
+                placeholder="Exibido ao motorista no app"></textarea>
+            </mat-form-field>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+          <div class="section-title">Restrições</div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="campo-half">
+              <mat-label>Restrição às Unidades</mat-label>
+              <input matInput formControlName="RESTRICOES" maxlength="200"
+                placeholder="Ex: 023, 132 ou 010-035" />
+              <mat-hint>Prefixos individuais ou faixas separadas por vírgula</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-half">
+              <mat-label>Compartilhar Corridas com</mat-label>
+              <input matInput formControlName="LISTA_COMPARTILHAMENTO" maxlength="100"
+                placeholder="Ex: 5,6,7 ou * para todas" />
+              <mat-hint>Códigos de empresas parceiras</mat-hint>
+            </mat-form-field>
+          </div>
+
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </form>
+
+</div>

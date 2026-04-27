@@ -1,0 +1,15 @@
+<mat-form-field appearance="outline" class="largura-total">
+    <mat-label>Empresa</mat-label>
+    <input 
+      type="text"
+      placeholder="Procure por Código ou Nome"
+      matInput
+      [formControl]="buscaControl"
+      [matAutocomplete]="auto">
+    
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="aoSelecionar($event)">
+        <mat-option *ngFor="let emp of empresas" [value]="emp">
+        <span class="destaque-codigo">{{ emp.COD_EMPRESA }}</span> | {{ emp.RAZAO }}
+      </mat-option>
+    </mat-autocomplete>
+  </mat-form-field>

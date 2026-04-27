@@ -1,0 +1,35 @@
+<mat-toolbar color="primary" class="main-toolbar">
+    <button mat-icon-button (click)="sidenav.toggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span>{{ nomeCooperativa }}</span>
+    <span class="spacer"></span>
+    
+    <button mat-button [matMenuTriggerFor]="menuPerfil">
+      <mat-icon>account_circle</mat-icon>
+      {{ usuarioLogado }}
+    </button>
+    <mat-menu #menuPerfil="matMenu">
+      <button mat-menu-item (click)="sair()">
+        <mat-icon>exit_to_app</mat-icon>
+        Sair
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+  
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #sidenav mode="side" opened class="sidenav">
+      <mat-nav-list>
+        @for (item of menus; track item.label) {
+          <a mat-list-item [routerLink]="item.link" routerLinkActive="active-link">
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+  
+    <mat-sidenav-content class="main-content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
