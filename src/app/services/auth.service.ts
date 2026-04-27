@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { resolveApiBaseUrl } from '../../environments/resolve-api-base';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = `${environment.apiBaseUrl}/login`;
+  private readonly apiUrl = `${resolveApiBaseUrl(environment.apiBaseUrl)}/login`;
 
   constructor(private http: HttpClient) { }
 

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { resolveApiBaseUrl } from '../../environments/resolve-api-base';
 
 export interface Empresa {
   COD_EMPRESA:             number;
@@ -52,7 +53,7 @@ export interface ListaParams {
 
 @Injectable({ providedIn: 'root' })
 export class EmpresaService {
-  private readonly API = `${environment.apiBaseUrl}/api/empresas`;
+  private readonly API = `${resolveApiBaseUrl(environment.apiBaseUrl)}/api/empresas`;
 
   constructor(private http: HttpClient) {}
 
